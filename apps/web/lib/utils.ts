@@ -9,31 +9,39 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Định dạng tiền tệ VND hoặc USD
+ * Định dạng tiền tệ (mặc định VND). Nhận cả chuỗi số từ API (Decimal).
  */
-export function formatCurrency(amount: number, currency: 'VND' | 'USD' = 'VND'): string {
-  if (currency === 'VND') {
-    return new Intl.NumberFormat('vi-VN', {
+export function formatCurrency(amount: number | string, currency: string = 'VND'): string {
+  const n = typeof amount === 'string' ? parseFloat(amount) : amount;
+  if (isNaN(n)) return String(amount);
+  try {
+    return new Intl.NumberFormat(currency === 'VND' ? 'vi-VN' : 'en-US', {
       style: 'currency',
-      currency: 'VND',
-    }).format(amount);
+      currency,
+    }).format(n);
+  } catch {
+    return `${n.toLocaleString('vi-VN')} ${currency}`;
   }
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount);
 }
 
 /**
- * Định dạng ngày tháng
+ * Định dạng ngày tháng (dd/mm/yyyy). Trả về '—' khi không có giá trị.
  */
-export function formatDate(date: string | Date, locale: string = 'vi-VN'): string {
+export function formatDate(date: string | Date | null | undefined, locale: string = 'vi-VN'): string {
+  if (!date) return '—';
   const d = typeof date === 'string' ? new Date(date) : date;
   return new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
   }).format(d);
+}
+
+/**
+ * Ngày đã qua so với hiện tại
+ */
+export function isPast(date: string | null | undefined): boolean {
+  return !!date && new Date(date) < new Date();
 }
 
 /**
